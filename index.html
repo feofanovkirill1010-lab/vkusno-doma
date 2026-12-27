@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17251d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>Вкусно дома — книга рецептов</title>
+<style>
+:root{--bg:#f4f0e7;--card:#fffaf1;--ink:#202a22;--muted:#6d766d;--green:#253c2d;--orange:#d66b3d;--line:#e7dfd1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--green);color:#fff;padding:26px 20px 30px;border-radius:0 0 28px 28px}
+.wrap{max-width:900px;margin:auto;padding:0 16px}
+.brand{font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.75}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.05;margin:10px 0}
+header p{margin:0;color:#dce5d8}
+main{padding:20px 0 60px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+select,button,input,textarea{font:inherit;border-radius:12px;border:1px solid var(--line);padding:11px 13px;background:#fff}
+select{flex:1;min-width:180px}
+button{cursor:pointer;background:var(--green);color:#fff;border:0;font-weight:650}
+button.secondary{background:#eee7da;color:var(--ink)}
+button.accent{background:var(--orange)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 8px 24px #44331a0b}
+.hero{height:240px;background:#d7c6a9;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover}
+.hero .placeholder{font-size:64px}
+.hero .tag{position:absolute;left:16px;bottom:16px;background:#17251ddd;color:white;padding:7px 12px;border-radius:30px;font-size:13px}
+.content{padding:22px}
+h2{font-size:28px;line-height:1.15;margin:0 0 8px}
+.meta{color:var(--muted);font-size:14px;margin-bottom:18px}
+h3{margin:24px 0 12px;font-size:19px}
+.ingredients{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.ingredient{display:flex;align-items:center;gap:10px;padding:10px;background:#f5eee2;border-radius:12px}
+.ingredient input{accent-color:var(--green);width:18px;height:18px}
+.ingredient:has(input:checked) span{text-decoration:line-through;color:#899087}
+.step{display:grid;grid-template-columns:38px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border:0}.num{width:34px;height:34px;border-radius:50%;background:var(--orange);color:white;display:grid;place-items:center;font-weight:700}
+.step p{margin:2px 0 10px}.step img{width:100%;max-height:230px;object-fit:cover;border-radius:14px}
+.note{background:#e8eddf;padding:14px;border-radius:14px;margin-top:18px}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+details{margin-top:16px;background:#fffaf1;border:1px solid var(--line);border-radius:16px;padding:14px}
+summary{font-weight:700;cursor:pointer}
+.formgrid{display:grid;gap:10px;margin-top:14px}
+textarea{min-height:110px;resize:vertical}
+small{color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(min-width:650px){.hero{height:320px}.content{padding:28px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">Домашняя кулинарная коллекция</div><h1>Вкусно дома</h1><p>Любимые рецепты, проверенные шаг за шагом.</p></div></header>
+<main class="wrap">
+<div class="toolbar"><select id="recipeSelect" aria-label="Выбрать рецепт"></select><button class="accent" id="addBtn">＋ Новый рецепт</button><button class="secondary" id="exportBtn">Экспорт книги</button><label class="secondary" style="display:inline-flex;align-items:center;cursor:pointer">Импорт<input id="importFile" type="file" accept="application/json" hidden></label></div>
+<div id="recipeView"></div>
+<details id="addPanel"><summary>Добавить утверждённый рецепт</summary>
+<p><small>Сюда можно внести рецепт, который мы с тобой уже обсудили и утвердили в чате. Фото добавляются отдельно к обложке и шагам.</small></p>
+<div class="formgrid">
+<input id="newTitle" placeholder="Название блюда">
+<input id="newCategory" placeholder="Категория (например, ужин)">
+<input id="newMeta" placeholder="Время • порции (например: 30 минут • 2 порции)">
+<textarea id="newIngredients" placeholder="Ингредиенты — по одному на строку"></textarea>
+<textarea id="newSteps" placeholder="Шаги приготовления — каждый шаг с новой строки"></textarea>
+<input id="coverFile" type="file" accept="image/*">
+<button id="saveRecipe">Сохранить рецепт</button>
+</div></details>
+<footer>Ваша личная книга рецептов • новые записи сохраняются на этом устройстве</footer>
+</main>
+<script>
+const starter={id:"smash",title:"Домашний смэш-бургер",category:"Ужин • американская кухня",meta:"25 минут • 2 двойных бургера",cover:"",ingredients:["Фарш говяжий 20% — 300–350 г","Булочки для бургеров — 2 шт.","Чеддер — 4 ломтика","Маринованные огурцы — 4–6 кружочков","Лук — несколько тонких колец","Сливочное масло — немного для булочек","Майонез — 2 ст. л.","Кетчуп — 1 ст. л.","Горчица — 1 ч. л.","Мелко нарезанный огурчик — 1 ч. л.","Соль и чёрный перец"],steps:[{text:"Смешай майонез, кетчуп, горчицу и мелко нарезанный огурчик. Убери соус в холодильник."},{text:"Раздели фарш на 4 шарика примерно по 75–85 г. Не вымешивай его слишком сильно."},{text:"Разрежь булочки, слегка смажь сливочным маслом и подрумянь срезы на сковороде. Отложи."},{text:"Хорошо разогрей чугунную сковороду. Положи шарик фарша, накрой пергаментом и сильно прижми лопаткой до толщины 5–7 мм."},{text:"Посоли и поперчи. Жарь до выраженной корочки, затем переверни. На готовую сторону положи ломтик чеддера и доведи котлету до полной готовности."},{text:"Смажь нижнюю булочку соусом, добавь огурцы и лук, затем две котлеты с сыром. Накрой верхней булочкой и подавай сразу."}],note:"Для индукции используй подходящую чугунную сковороду с ровным дном и постепенно разогревай её. Не перегревай пустую сковороду длительное время."};
+let recipes=[starter];
+try{const saved=localStorage.getItem("vd-recipes");if(saved)recipes=JSON.parse(saved);if(!recipes.some(r=>r.id==="smash"))recipes.unshift(starter)}catch(e){}
+const $=id=>document.getElementById(id);
+function persist(){try{localStorage.setItem("vd-recipes",JSON.stringify(recipes))}catch(e){alert("Не удалось сохранить: возможно, фото слишком большие. Попробуйте уменьшить изображения.")}}
+function renderSelect(){const s=$("recipeSelect"),old=s.value;s.innerHTML="";recipes.forEach(r=>{let o=document.createElement("option");o.value=r.id;o.textContent=r.title;s.appendChild(o)});if(recipes.some(r=>r.id===old))s.value=old}
+function render(){renderSelect();const r=recipes.find(x=>x.id===$("recipeSelect").value)||recipes[0];if(!r)return;$("recipeView").innerHTML=`
+<div class="card"><div class="hero">${r.cover?`<img src="${r.cover}" alt="${r.title}">`:'<div class="placeholder">🍔</div>'}<span class="tag">${r.category||"Рецепт"}</span></div><div class="content"><h2>${esc(r.title)}</h2><div class="meta">${esc(r.meta||"Домашний рецепт")}</div><h3>Ингредиенты</h3><div class="ingredients">${r.ingredients.map((x,i)=>`<label class="ingredient"><input type="checkbox"><span>${esc(x)}</span></label>`).join("")}</div><h3>Приготовление</h3>${r.steps.map((s,i)=>`<div class="step"><div class="num">${i+1}</div><div><p>${esc(typeof s==="string"?s:s.text)}</p>${s.photo?`<img src="${s.photo}" alt="Фото шага ${i+1}">`:''}${typeof s!=="string"?`<label><small>Добавить фото к шагу: <input type="file" accept="image/*" data-step="${i}"></small></label>`:''}</div></div>`).join("")}${r.note?`<div class="note"><b>Совет:</b> ${esc(r.note)}</div>`:''}<p style="margin-top:22px"><label><small>Добавить/сменить фото обложки: <input type="file" accept="image/*" id="changeCover"></small></label></p><button class="secondary" id="deleteRecipe">Удалить рецепт</button></div></div>`;
+$("deleteRecipe").onclick=()=>{if(r.id==="smash"){alert("Стартовый рецепт нельзя удалить.");return}if(confirm("Удалить рецепт «"+r.title+"»?")){recipes=recipes.filter(x=>x.id!==r.id);persist();render()}};$("changeCover").onchange=e=>photoToData(e.target.files[0],v=>{r.cover=v;persist();render()});
+document.querySelectorAll("[data-step]").forEach(el=>el.onchange=e=>photoToData(e.target.files[0],v=>{r.steps[+el.dataset.step].photo=v;persist();render()}));
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function photoToData(file,cb){if(!file)return;const im=new Image(),url=URL.createObjectURL(file);im.onload=()=>{let c=document.createElement("canvas"),scale=Math.min(1,1000/im.width,1000/im.height);c.width=im.width*scale;c.height=im.height*scale;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.78));URL.revokeObjectURL(url)};im.src=url}
+$("recipeSelect").onchange=render;$("addBtn").onclick=()=>{$("addPanel").open=true;$("newTitle").focus()};
+$("saveRecipe").onclick=()=>{const title=$("newTitle").value.trim();if(!title){alert("Укажи название рецепта");return}const ingredients=$("newIngredients").value.split("\\n").map(x=>x.trim()).filter(Boolean),steps=$("newSteps").value.split("\\n").map(x=>x.trim()).filter(Boolean);if(!ingredients.length||!steps.length){alert("Добавь ингредиенты и шаги приготовления");return}const r={id:"r"+Date.now(),title,category:$("newCategory").value.trim(),meta:$("newMeta").value.trim(),ingredients,steps:steps.map(text=>({text})),cover:""};photoToData($("coverFile").files[0],v=>{r.cover=v;recipes.push(r);persist();$("recipeSelect").value=r.id;render();$("addPanel").open=false;["newTitle","newCategory","newMeta","newIngredients","newSteps"].forEach(id=>$(id).value="");$("coverFile").value=""});if(!$("coverFile").files[0]){recipes.push(r);persist();$("recipeSelect").value=r.id;render();$("addPanel").open=false;["newTitle","newCategory","newMeta","newIngredients","newSteps"].forEach(id=>$(id).value="")}};
+$("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(recipes,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="vkusno-doma-recipes.json";a.click();URL.revokeObjectURL(a.href)};
+$("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const data=JSON.parse(rd.result);if(Array.isArray(data)){recipes=data;persist();render();alert("Книга импортирована")}}catch{alert("Не удалось прочитать файл")}};rd.readAsText(f)};
+render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body></html>
